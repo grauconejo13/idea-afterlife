@@ -1,3 +1,4 @@
+import IdeaImages from "./IdeaImages";
 import {useEffect,useState} from "react";
 import {listOwn,saveDraft,setVisibility,listPublished} from "./ideas";
 import {categories,permissionModes} from "../data/sampleIdeas";
@@ -16,7 +17,7 @@ export function CreatorIdeas(){
  <button>Save changes</button>
  </fieldset></form>
  {draft.id&&<button disabled={busy} onClick={()=>run(async()=>{if(draft.visibility==="published")return setVisibility(draft.id,"draft");const saved=await saveDraft(draft,draft.id);return setVisibility(saved.id,"published");})}>{draft.visibility==="published"?"Unpublish":"Publish this idea publicly"}</button>}
- <p role="status">{message}</p></section>;
+ {draft.id&&<IdeaImages key={draft.id} idea={draft}/>}<p role="status">{message}</p></section>;
 }
 export function PublishedIdeas({revision}){
  const [rows,setRows]=useState([]),[error,setError]=useState("");
