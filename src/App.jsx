@@ -1,3 +1,5 @@
+import {CreatorIdeas,PublishedIdeas} from "./backend/CreatorIdeas";
+import {getSession} from "./backend/client";
 import Account from "./backend/Account";
 import {configured} from "./backend/client";
 import { useEffect, useMemo, useState } from "react";
@@ -129,6 +131,7 @@ function readHashRoute() {
 }
 
 export default function App() {
+  const [accountRevision,setAccountRevision]=useState(0);
   const initialRoute = readHashRoute();
   const [view, setView] = useState(initialRoute.view);
   const [selectedIdea, setSelectedIdea] = useState(initialRoute.idea);
@@ -145,5 +148,5 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
   useEffect(() => { document.title = view === "home" ? "Idea Afterlife" : `${view === "detail" ? selectedIdea?.title : view[0].toUpperCase() + view.slice(1)} · Idea Afterlife`; }, [view, selectedIdea]);
-  return <div className="app-shell"><Header onNavigate={navigate} view={view} />{configured && <div className="section"><Account /></div>}<main>{view === "home" && <Home onNavigate={navigate} onOpen={openIdea} />}{view === "archive" && <Archive onOpen={openIdea} />}{view === "detail" && selectedIdea && <IdeaDetail idea={selectedIdea} onBack={() => navigate("archive")} onNavigate={navigate} />}{view === "submit" && <SubmitIdea onNavigate={navigate} sourceIdea={selectedIdea} />}{view === "about" && <About onNavigate={navigate} />}</main><footer className="site-footer"><div><button className="wordmark" type="button" onClick={() => navigate("home")}><Mark /> Idea Afterlife</button><p>Some ideas only need another person to begin.</p></div><div><p>Public prototype · Milestone 1</p><p>Credit the origin. Continue with care.</p></div></footer></div>;
+  return <div className="app-shell"><Header onNavigate={navigate} view={view} />{configured && <div className="section"><Account onSessionChange={()=>setAccountRevision(n=>n+1)} />{getSession() && <CreatorIdeas key={accountRevision}/>}<PublishedIdeas revision={accountRevision}/></div>}<main>{view === "home" && <Home onNavigate={navigate} onOpen={openIdea} />}{view === "archive" && <Archive onOpen={openIdea} />}{view === "detail" && selectedIdea && <IdeaDetail idea={selectedIdea} onBack={() => navigate("archive")} onNavigate={navigate} />}{view === "submit" && <SubmitIdea onNavigate={navigate} sourceIdea={selectedIdea} />}{view === "about" && <About onNavigate={navigate} />}</main><footer className="site-footer"><div><button className="wordmark" type="button" onClick={() => navigate("home")}><Mark /> Idea Afterlife</button><p>Some ideas only need another person to begin.</p></div><div><p>Public prototype · Milestone 1</p><p>Credit the origin. Continue with care.</p></div></footer></div>;
 }
